@@ -8,21 +8,29 @@ import { getIcon } from '@/utils/icons'
 
 export function AdminCategories() {
   const { categories, refresh } = useCategories()
-  const { products } = useProducts()
+  const { products } = useProducts({ admin: true })
   const [busyId, setBusyId] = useState<string | null>(null)
 
   const productCount = (categoryId: string) => products.filter((p) => p.categoryId === categoryId).length
 
   const handleDelete = async (id: string, name: string) => {
     if (window.confirm(`متأكد إنك عايز تحذف تصنيف "${name}"؟`)) {
-      await categoryService.remove(id)
+      try {
+        await categoryService.remove(id)
+      } catch (err) {
+        window.alert(err instanceof Error ? err.message : 'مقدرناش نحذف التصنيف.')
+      }
       refresh()
     }
   }
 
   const toggleActive = async (id: string, active: boolean) => {
     setBusyId(id)
-    await categoryService.update(id, { active: !active })
+    try {
+      await categoryService.update(id, { active: !active })
+    } catch (err) {
+      window.alert(err instanceof Error ? err.message : 'مقدرناش نعدل التصنيف.')
+    }
     await refresh()
     setBusyId(null)
   }

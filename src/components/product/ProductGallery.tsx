@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ProductImage } from '@/components/common/ProductImage'
 
 interface ProductGalleryProps {
   images: string[]
@@ -7,17 +8,25 @@ interface ProductGalleryProps {
 
 export function ProductGallery({ images, name }: ProductGalleryProps) {
   const [active, setActive] = useState(0)
+  const items = images.filter(Boolean)
+
+  const current = items[active] || items[0]
 
   return (
     <div>
-      <div className="aspect-square overflow-hidden rounded-2xl border border-border-subtle bg-bg-panel mb-3">
-        <img src={images[active]} alt={name} className="h-full w-full object-cover" />
+      <div className="aspect-square overflow-hidden rounded-2xl surface mb-3">
+        <ProductImage
+          src={current}
+          alt={name}
+          loading="eager"
+          className="h-full w-full object-cover"
+        />
       </div>
-      {images.length > 1 && (
-        <div className="flex gap-2">
-          {images.map((img, i) => (
+      {items.length > 1 && (
+        <div className="flex gap-2 overflow-x-auto pb-1">
+          {items.map((url, i) => (
             <button
-              key={img + i}
+              key={url + i}
               type="button"
               onClick={() => setActive(i)}
               aria-label={`صورة ${i + 1}`}
@@ -25,7 +34,12 @@ export function ProductGallery({ images, name }: ProductGalleryProps) {
                 active === i ? 'border-primary-500' : 'border-border-subtle'
               }`}
             >
-              <img src={img} alt="" className="h-full w-full object-cover" />
+              <ProductImage
+                src={url}
+                alt={`${name} - ${i + 1}`}
+                className="h-full w-full object-cover"
+                placeholderLabel="—"
+              />
             </button>
           ))}
         </div>

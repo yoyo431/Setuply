@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { CheckCircle2, Globe, Camera, PlayCircle, Mail } from 'lucide-react'
+import { CheckCircle2, Globe, Camera, PlayCircle, Mail, Phone } from 'lucide-react'
 import { Breadcrumb } from '@/components/ui/Breadcrumb'
 import { useSettings } from '@/context/SettingsContext'
 import { useSEO } from '@/utils/seo'
@@ -105,16 +105,22 @@ export function Contact() {
             {errors.message && <p className="mt-1 text-xs text-red-400">{errors.message}</p>}
           </div>
 
-          <button type="submit" className="rounded-full bg-primary-600 px-7 py-3 text-sm font-medium text-white hover:bg-primary-500 transition-colors">
+          <button type="submit" className="rounded-full btn-primary px-7 py-3 text-sm font-medium text-white hover:brightness-110 transition-all">
             إرسال الرسالة
           </button>
         </form>
 
-        <div className="mt-10 flex items-center gap-5 border-t border-border-subtle pt-6">
+        <div className="mt-10 flex flex-wrap items-center gap-5 border-t border-border-subtle pt-6">
           <a href={`mailto:${settings.contactEmail}`} className="flex items-center gap-2 text-sm text-text-secondary hover:text-electric">
             <Mail size={16} />
             {settings.contactEmail}
           </a>
+          {settings.contactPhone && (
+            <a href={`tel:${settings.contactPhone}`} className="flex items-center gap-2 text-sm text-text-secondary hover:text-electric">
+              <Phone size={16} />
+              {settings.contactPhone}
+            </a>
+          )}
           {settings.socialLinks.facebook && (
             <a href={settings.socialLinks.facebook} target="_blank" rel="noopener noreferrer" aria-label="فيسبوك" className="text-text-secondary hover:text-electric">
               <Globe size={18} />

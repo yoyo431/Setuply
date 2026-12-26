@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { X, ExternalLink } from 'lucide-react'
+import { X } from 'lucide-react'
 import type { Product } from '@/types'
 import { useCompare } from '@/context/CompareContext'
 import { productService } from '@/services/productService'
 import { formatPrice } from '@/utils/format'
+import { ProductImage } from '@/components/common/ProductImage'
+import { AddToCartButton } from '@/components/cart/AddToCartButton'
 
 interface CompareModalProps {
   open: boolean
@@ -59,7 +61,12 @@ export function CompareModal({ open, onClose }: CompareModalProps) {
                   <th className="text-right p-2 text-text-muted font-normal"></th>
                   {products.map((p) => (
                     <th key={p.id} className="p-2 text-center min-w-[160px]">
-                      <img src={p.image} alt={p.name} className="mx-auto mb-2 h-20 w-20 rounded-xl object-cover" />
+                      <ProductImage
+                        src={p.image}
+                        alt={p.name}
+                        className="mx-auto mb-2 h-20 w-20 rounded-xl object-cover"
+                        placeholderLabel="—"
+                      />
                       <div className="font-semibold text-text-primary">{p.name}</div>
                     </th>
                   ))}
@@ -88,18 +95,14 @@ export function CompareModal({ open, onClose }: CompareModalProps) {
                   </tr>
                 ))}
                 <tr className="border-t border-border-subtle">
-                  <td className="p-2 text-text-muted">الرابط</td>
+                  <td className="p-2 text-text-muted">الشراء</td>
                   {products.map((p) => (
                     <td key={p.id} className="p-2 text-center">
-                      <a
-                        href={p.affiliateUrl}
-                        target="_blank"
-                        rel="noopener noreferrer nofollow sponsored"
+                      <AddToCartButton
+                        product={p}
+                        iconSize={12}
                         className="inline-flex items-center gap-1 rounded-full bg-primary-600 px-3 py-1.5 text-xs text-white hover:bg-primary-500"
-                      >
-                        Amazon
-                        <ExternalLink size={12} />
-                      </a>
+                      />
                     </td>
                   ))}
                 </tr>

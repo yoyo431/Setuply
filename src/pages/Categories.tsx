@@ -8,7 +8,7 @@ import { useSEO } from '@/utils/seo'
 export function Categories() {
   useSEO({
     title: 'الأقسام',
-    description: 'تصفح كل أقسام إكسسوارات الكمبيوتر واللاب توب والجيمنج على GearFlux.',
+    description: 'تصفح كل أقسام إكسسوارات الكمبيوتر واللاب توب والجيمنج على Setuply.',
     path: '/categories',
   })
 
@@ -23,9 +23,9 @@ export function Categories() {
       </motion.h1>
       <p className="text-text-secondary mb-10 max-w-2xl">اختار القسم المناسب لاحتياجك وشوف أفضل المنتجات المتاحة فيه.</p>
 
-      <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
+      <div className="grid auto-rows-[190px] grid-cols-2 gap-3 sm:auto-rows-[260px] sm:grid-cols-3 sm:gap-5 lg:auto-rows-[280px] lg:grid-cols-5">
         {categories.map((category) => (
-          <CategoryCard key={category.id} category={category} productCount={products.filter((p) => p.categoryId === category.id).length} />
+          <CategoryCard key={category.id} category={category} products={products} className="max-sm:first:col-span-2" />
         ))}
       </div>
     </div>

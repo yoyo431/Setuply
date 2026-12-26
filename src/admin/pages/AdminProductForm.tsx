@@ -29,8 +29,8 @@ const emptyForm: FormData = {
   featured: false,
   recommendedFor: [],
   tags: [],
-  amazonUrl: '',
-  affiliateUrl: '',
+  stock: null,
+  status: 'published',
 }
 
 export function AdminProductForm() {
@@ -41,16 +41,21 @@ export function AdminProductForm() {
   const [form, setForm] = useState<FormData>(emptyForm)
   const [galleryInput, setGalleryInput] = useState('')
   const [tagsInput, setTagsInput] = useState('')
+  const [originalStock, setOriginalStock] = useState<number | null>(null)
+  const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
     if (id) {
-      productService.getById(id).then((p) => {
-        if (p) {
+      productService
+        .getForAdmin(id)
+        .then((p) => {
           setForm(p)
+          setOriginalStock(p.stock ?? null)
           setGalleryInput(p.gallery.join(', '))
           setTagsInput(p.tags.join(', '))
-        }
-      })
+        })
+        .catch((err) => setError(err instanceof Error ? err.message : 'مقدرناش نحمّل المنتج.'))
     }
   }, [id])
 
@@ -87,14 +92,28 @@ export function AdminProductForm() {
       ...form,
       gallery: galleryInput.split(',').map((s) => s.trim()).filter(Boolean),
       tags: tagsInput.split(',').map((s) => s.trim()).filter(Boolean),
+      // نشيل السطور الفاضية قبل الحفظ
+      specifications: form.specifications.filter((s) => s.label.trim() && s.value.trim()),
+      pros: form.pros.map((s) => s.trim()).filter(Boolean),
+      cons: form.cons.map((s) => s.trim()).filter(Boolean),
     }
 
-    if (isEdit && id) {
-      await productService.update(id, payload)
-    } else {
-      await productService.create(payload)
+    setError('')
+    setSubmitting(true)
+    try {
+      if (isEdit && id) {
+        // لو الكمية متغيرتش منبعتهاش، عشان منمسحش خصم طلبات وصلت والصفحة مفتوحة
+        const { stock, ...rest } = payload
+        await productService.update(id, (stock ?? null) === originalStock ? rest : payload)
+      } else {
+        await productService.create(payload)
+      }
+      navigate('/admin/products')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'حصلت مشكلة، حاول تاني.')
+      setSubmitting(false)
+      window.scrollTo({ top: 0, behavior: 'smooth' })
     }
-    navigate('/admin/products')
   }
 
   return (
@@ -104,6 +123,10 @@ export function AdminProductForm() {
         رجوع للمنتجات
       </Link>
       <h1 className="text-2xl font-bold text-text-primary mb-8">{isEdit ? 'تعديل المنتج' : 'إضافة منتج جديد'}</h1>
+
+      {error && (
+        <div className="mb-6 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-400">{error}</div>
+      )}
 
       <form onSubmit={handleSubmit} className="space-y-8">
         <section className="rounded-2xl border border-border-subtle bg-bg-panel p-5 space-y-4">
@@ -189,6 +212,16 @@ export function AdminProductForm() {
             />
             <label htmlFor="featured" className="text-sm text-text-secondary">منتج مميز (يظهر في اختياراتنا المميزة)</label>
           </div>
+          <div className="flex items-center gap-2">
+            <input
+              id="published"
+              type="checkbox"
+              checked={form.status !== 'draft'}
+              onChange={(e) => updateField('status', e.target.checked ? 'published' : 'draft')}
+              className="h-4 w-4"
+            />
+            <label htmlFor="published" className="text-sm text-text-secondary">منشور (ظاهر للعملاء ومتاح للشراء)</label>
+          </div>
         </section>
 
         <section className="rounded-2xl border border-border-subtle bg-bg-panel p-5 space-y-4">
@@ -215,7 +248,7 @@ export function AdminProductForm() {
         </section>
 
         <section className="rounded-2xl border border-border-subtle bg-bg-panel p-5 space-y-4">
-          <h2 className="font-semibold text-text-primary">التسعير</h2>
+          <h2 className="font-semibold text-text-primary">التسعير والمخزون</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="price" className="mb-1.5 block text-sm text-text-secondary">السعر الحالي (جنيه)</label>
@@ -239,6 +272,19 @@ export function AdminProductForm() {
                 onChange={(e) => updateField('oldPrice', e.target.value ? Number(e.target.value) : undefined)}
                 className="w-full rounded-lg border border-border-subtle bg-bg-elevated px-3 py-2 text-text-primary outline-none focus:border-primary-500"
               />
+            </div>
+            <div>
+              <label htmlFor="stock" className="mb-1.5 block text-sm text-text-secondary">الكمية المتاحة</label>
+              <input
+                id="stock"
+                type="number"
+                min={0}
+                step={1}
+                value={form.stock ?? ''}
+                onChange={(e) => updateField('stock', e.target.value === '' ? null : Number(e.target.value))}
+                className="w-full rounded-lg border border-border-subtle bg-bg-elevated px-3 py-2 text-text-primary outline-none focus:border-primary-500"
+              />
+              <p className="mt-1 text-xs text-text-muted">بتنقص لوحدها مع كل طلب. سيبها فاضية لو مش عايز تحسب المخزون.</p>
             </div>
           </div>
         </section>
@@ -332,39 +378,15 @@ export function AdminProductForm() {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-border-subtle bg-bg-panel p-5 space-y-4">
-          <h2 className="font-semibold text-text-primary">روابط الأفيليت</h2>
-          <div>
-            <label htmlFor="amazonUrl" className="mb-1.5 block text-sm text-text-secondary">رابط أمازون الأصلي</label>
-            <input
-              id="amazonUrl"
-              required
-              value={form.amazonUrl}
-              onChange={(e) => updateField('amazonUrl', e.target.value)}
-              className="w-full rounded-lg border border-border-subtle bg-bg-elevated px-3 py-2 text-text-primary outline-none focus:border-primary-500"
-            />
-          </div>
-          <div>
-            <label htmlFor="affiliateUrl" className="mb-1.5 block text-sm text-text-secondary">رابط الأفيليت (المستخدم في الموقع)</label>
-            <input
-              id="affiliateUrl"
-              required
-              value={form.affiliateUrl}
-              onChange={(e) => updateField('affiliateUrl', e.target.value)}
-              className="w-full rounded-lg border border-border-subtle bg-bg-elevated px-3 py-2 text-text-primary outline-none focus:border-primary-500"
-            />
-          </div>
-        </section>
-
         <section className="rounded-2xl border border-border-subtle bg-bg-panel p-5 space-y-2">
           <h2 className="font-semibold text-text-primary">SEO</h2>
           <p className="text-sm text-text-secondary">
-            يتم توليد عنوان ووصف الصفحة تلقائيًا من اسم المنتج والوصف المختصر. يمكن دعم حقول SEO مخصصة عند ربط المنصة ببكند حقيقي.
+            يتم توليد عنوان ووصف الصفحة تلقائيًا من اسم المنتج والوصف المختصر.
           </p>
         </section>
 
         <div className="flex gap-3">
-          <button type="submit" className="rounded-full bg-primary-600 px-7 py-3 text-sm font-medium text-white hover:bg-primary-500 transition-colors">
+          <button type="submit" disabled={submitting} className="rounded-full bg-primary-600 px-7 py-3 text-sm font-medium text-white hover:bg-primary-500 transition-colors disabled:opacity-60">
             {isEdit ? 'حفظ التعديلات' : 'إضافة المنتج'}
           </button>
           <Link to="/admin/products" className="rounded-full border border-border-subtle px-7 py-3 text-sm font-medium text-text-secondary hover:border-primary-500">

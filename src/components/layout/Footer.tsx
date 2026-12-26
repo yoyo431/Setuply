@@ -4,20 +4,21 @@ import { useSettings } from '@/context/SettingsContext'
 
 const FOOTER_LINKS = [
   {
-    title: 'المنصة',
+    title: 'المتجر',
     links: [
       { to: '/about', label: 'من نحن' },
       { to: '/categories', label: 'الأقسام' },
       { to: '/featured', label: 'المنتجات المميزة' },
+      { to: '/track-order', label: 'تتبع طلبك' },
       { to: '/contact', label: 'اتصل بنا' },
     ],
   },
   {
-    title: 'قانوني',
+    title: 'السياسات',
     links: [
       { to: '/privacy-policy', label: 'سياسة الخصوصية' },
       { to: '/terms', label: 'الشروط والأحكام' },
-      { to: '/affiliate-disclosure', label: 'إفشاء الأفيليت' },
+      { to: '/shipping-returns', label: 'الشحن والاسترجاع' },
     ],
   },
 ]
@@ -26,10 +27,11 @@ export function Footer() {
   const { settings } = useSettings()
 
   return (
-    <footer className="border-t border-border-subtle bg-bg-elevated mt-16">
+    <footer className="relative mt-16 bg-gradient-to-b from-bg-elevated to-bg">
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-l from-transparent via-primary-600/60 to-transparent" />
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
+        <div className="grid grid-cols-2 gap-8 lg:grid-cols-4">
+          <div className="max-lg:col-span-2">
             <Link to="/" className="flex items-center gap-2 font-bold text-lg text-text-primary mb-3">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-600 text-white">
                 <Cpu size={18} />
@@ -71,9 +73,12 @@ export function Footer() {
             </div>
           ))}
 
-          <div>
-            <h4 className="font-semibold text-text-primary mb-3">إفشاء الأفيليت</h4>
-            <p className="text-xs text-text-muted leading-relaxed">{settings.affiliateDisclosure}</p>
+          <div className="max-lg:col-span-2">
+            <h4 className="font-semibold text-text-primary mb-3">الشحن والدفع</h4>
+            <p className="text-sm text-text-secondary leading-relaxed">
+              الدفع كاش عند الاستلام، والتوصيل لكل محافظات مصر
+              {settings.deliveryTime && ` خلال ${settings.deliveryTime}`}.
+            </p>
           </div>
         </div>
 

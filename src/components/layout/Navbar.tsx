@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X, Search, Cpu } from 'lucide-react'
+import { Menu, X, Search, Cpu, ShoppingCart } from 'lucide-react'
 import { useSettings } from '@/context/SettingsContext'
+import { useCart } from '@/context/CartContext'
+import { CART_TARGET_ID } from '@/utils/flyToCart'
 
 const NAV_LINKS = [
   { to: '/', label: 'الرئيسية' },
@@ -17,6 +19,7 @@ export function Navbar() {
   const [query, setQuery] = useState('')
   const navigate = useNavigate()
   const { settings } = useSettings()
+  const { count } = useCart()
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16)
@@ -72,14 +75,30 @@ export function Navbar() {
           />
         </form>
 
-        <button
-          type="button"
-          onClick={() => setMobileOpen((o) => !o)}
-          aria-label="فتح القائمة"
-          className="lg:hidden text-text-primary"
-        >
-          {mobileOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
+        <div className="flex shrink-0 items-center gap-4">
+          <Link
+            to="/cart"
+            id={CART_TARGET_ID}
+            onClick={() => setMobileOpen(false)}
+            aria-label={`سلة المشتريات، فيها ${count} قطعة`}
+            className="relative flex h-10 w-10 items-center justify-center rounded-full border border-border-subtle bg-bg-panel text-text-primary hover:border-primary-500 hover:text-electric transition-colors"
+          >
+            <ShoppingCart size={18} />
+            {count > 0 && (
+              <span className="absolute -top-1.5 -left-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary-600 px-1 text-[11px] font-bold text-white">
+                {count.toLocaleString('ar-EG')}
+              </span>
+            )}
+          </Link>
+          <button
+            type="button"
+            onClick={() => setMobileOpen((o) => !o)}
+            aria-label="فتح القائمة"
+            className="lg:hidden text-text-primary"
+          >
+            {mobileOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
       </div>
 
       <AnimatePresence>

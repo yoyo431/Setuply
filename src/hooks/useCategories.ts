@@ -5,17 +5,23 @@ import { categoryService } from '@/services/categoryService'
 export function useCategories() {
   const [categories, setCategories] = useState<Category[]>([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   const refresh = useCallback(async () => {
     setLoading(true)
-    const data = await categoryService.getAll()
-    setCategories(data)
-    setLoading(false)
+    try {
+      setCategories(await categoryService.getAll())
+      setError(null)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'حصلت مشكلة في تحميل الأقسام.')
+    } finally {
+      setLoading(false)
+    }
   }, [])
 
   useEffect(() => {
     refresh()
   }, [refresh])
 
-  return { categories, loading, refresh }
+  return { categories, loading, error, refresh }
 }

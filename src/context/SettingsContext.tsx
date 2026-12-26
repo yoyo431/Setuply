@@ -22,9 +22,15 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true)
 
   const refresh = async () => {
-    const data = await settingsService.get()
-    setSettings(data)
-    setLoading(false)
+    try {
+      const data = await settingsService.get()
+      setSettings({ ...defaultSettings, ...data })
+    } catch (err) {
+      // لو السيرفر مش متاح، الموقع يكمل بالإعدادات الافتراضية
+      console.error(err)
+    } finally {
+      setLoading(false)
+    }
   }
 
   const update = async (patch: Partial<SiteSettings>) => {

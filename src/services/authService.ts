@@ -1,49 +1,47 @@
-import { STORAGE_KEYS } from './storage'
+import { api, ApiError, tokenStore } from './api'
 
-// خدمة مصادقة بسيطة للوحة تحكم الأدمن — تعمل بشكل محلي بالكامل (بدون بكند)
-// هذه حماية أساسية على مستوى الواجهة فقط، وليست بديلاً عن نظام مصادقة حقيقي (JWT/Sessions من سيرفر)
-// عند ربط المنصة ببكند فعلي، يجب استبدال هذه الخدمة بمصادقة حقيقية على السيرفر
-
-const DEFAULT_PASSWORD = 'gearflux-admin-2025'
-
-function getStoredPassword(): string {
-  try {
-    return localStorage.getItem(STORAGE_KEYS.adminPassword) || DEFAULT_PASSWORD
-  } catch {
-    return DEFAULT_PASSWORD
-  }
-}
+// مصادقة الأدمن عن طريق السيرفر: الباسورد بيتراجع على السيرفر، والواجهة بتحتفظ بتوكن JWT بس
 
 export const authService = {
+  // فيه توكن محفوظ؟ (السيرفر هو اللي بيحكم في الآخر لو صالح ولا لأ)
   isAuthenticated(): boolean {
-    try {
-      return sessionStorage.getItem(STORAGE_KEYS.adminSession) === 'true'
-    } catch {
-      return false
-    }
+    return Boolean(tokenStore.get())
   },
-  login(password: string): boolean {
-    const stored = getStoredPassword()
-    if (password === stored) {
-      sessionStorage.setItem(STORAGE_KEYS.adminSession, 'true')
-      return true
+  // يرجع رسالة الخطأ لو فشل، أو null لو نجح
+  async login(password: string): Promise<string | null> {
+    try {
+      const { token } = await api<{ token: string }>('/auth/login', { method: 'POST', body: { password } })
+      tokenStore.set(token)
+      return null
+    } catch (err) {
+      return err instanceof Error ? err.message : 'حصلت مشكلة، حاول تاني.'
     }
-    return false
   },
   logout(): void {
-    sessionStorage.removeItem(STORAGE_KEYS.adminSession)
+    tokenStore.clear()
   },
-  changePassword(currentPassword: string, newPassword: string): boolean {
-    const stored = getStoredPassword()
-    if (currentPassword !== stored) return false
-    localStorage.setItem(STORAGE_KEYS.adminPassword, newPassword)
-    return true
-  },
-  hasCustomPassword(): boolean {
+  // يتأكد من السيرفر إن التوكن لسه صالح
+  async verify(): Promise<boolean> {
+    if (!tokenStore.get()) return false
     try {
-      return Boolean(localStorage.getItem(STORAGE_KEYS.adminPassword))
-    } catch {
-      return false
+      await api('/auth/me', { auth: true })
+      return true
+    } catch (err) {
+      return !(err instanceof ApiError && err.status === 401)
+    }
+  },
+  // يرجع رسالة الخطأ لو فشل، أو null لو نجح
+  async changePassword(currentPassword: string, newPassword: string): Promise<string | null> {
+    try {
+      const { token } = await api<{ token: string }>('/auth/change-password', {
+        method: 'POST',
+        body: { currentPassword, newPassword },
+        auth: true,
+      })
+      tokenStore.set(token)
+      return null
+    } catch (err) {
+      return err instanceof Error ? err.message : 'حصلت مشكلة، حاول تاني.'
     }
   },
 }

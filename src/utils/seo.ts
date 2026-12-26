@@ -26,7 +26,7 @@ export function useSEO({ title, description, path }: SEOProps) {
     setMeta('og:description', description, 'property')
     setMeta('og:type', 'website', 'property')
     if (path) {
-      setMeta('og:url', `https://gearflux.example${path}`, 'property')
+      setMeta('og:url', `${window.location.origin}${path}`, 'property')
     }
   }, [title, description, path])
 }

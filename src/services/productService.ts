@@ -1,66 +1,55 @@
 import type { Product } from '@/types'
-import { demoProducts } from '@/data/products'
-import { storage, STORAGE_KEYS } from './storage'
+import { api, apiOptional } from './api'
 
-const KEY = STORAGE_KEYS.products
+type ProductInput = Omit<Product, 'id' | 'createdAt' | 'updatedAt' | 'slug'> & { slug?: string }
 
-function slugify(text: string): string {
-  return text
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, '-')
-    .replace(/[^a-z0-9-]/g, '')
+// الحقول الاختيارية لو فاضية بتتبعت null عشان السيرفر يمسحها
+function toBody(data: Partial<Product>) {
+  return {
+    ...data,
+    ...('oldPrice' in data ? { oldPrice: data.oldPrice ?? null } : {}),
+    ...('stock' in data ? { stock: data.stock ?? null } : {}),
+    ...('badge' in data ? { badge: data.badge || null } : {}),
+  }
 }
 
 export const productService = {
   getAll(): Promise<Product[]> {
-    return storage.getAll<Product>(KEY, demoProducts)
+    return api<Product[]>('/products')
+  },
+  // للوحة التحكم: كل المنتجات ومعاها المسودات
+  getAllForAdmin(): Promise<Product[]> {
+    return api<Product[]>('/products/admin/all', { auth: true })
+  },
+  getForAdmin(id: string): Promise<Product> {
+    return api<Product>(`/products/admin/${encodeURIComponent(id)}`, { auth: true })
   },
   getById(id: string): Promise<Product | undefined> {
-    return storage.getOne<Product>(KEY, demoProducts, id)
+    return apiOptional<Product>(`/products/${encodeURIComponent(id)}`)
   },
-  async getBySlug(slug: string): Promise<Product | undefined> {
-    const items = await this.getAll()
-    return items.find((p) => p.slug === slug)
+  getBySlug(slug: string): Promise<Product | undefined> {
+    return apiOptional<Product>(`/products/${encodeURIComponent(slug)}`)
   },
-  async getByCategory(categoryId: string): Promise<Product[]> {
-    const items = await this.getAll()
-    return items.filter((p) => p.categoryId === categoryId)
+  getByCategory(categoryId: string): Promise<Product[]> {
+    return api<Product[]>('/products', { query: { category: categoryId } })
   },
-  async getFeatured(): Promise<Product[]> {
-    const items = await this.getAll()
-    return items.filter((p) => p.featured)
+  getFeatured(): Promise<Product[]> {
+    return api<Product[]>('/products', { query: { featured: true } })
   },
-  async getByRecommendation(key: string): Promise<Product[]> {
-    const items = await this.getAll()
-    return items.filter((p) => p.recommendedFor.includes(key as Product['recommendedFor'][number]))
+  getByRecommendation(key: string): Promise<Product[]> {
+    return api<Product[]>('/products', { query: { recommendedFor: key } })
   },
   async search(query: string): Promise<Product[]> {
-    const items = await this.getAll()
-    const q = query.trim().toLowerCase()
-    if (!q) return []
-    return items.filter(
-      (p) =>
-        p.name.toLowerCase().includes(q) ||
-        p.shortDescription.toLowerCase().includes(q) ||
-        p.tags.some((t) => t.toLowerCase().includes(q)),
-    )
+    if (!query.trim()) return []
+    return api<Product[]>('/products', { query: { q: query.trim() } })
   },
-  async create(data: Omit<Product, 'id' | 'createdAt' | 'updatedAt' | 'slug'> & { slug?: string }): Promise<Product> {
-    const now = new Date().toISOString()
-    const product: Product = {
-      ...data,
-      id: `p-${Date.now()}`,
-      slug: data.slug || slugify(data.name),
-      createdAt: now,
-      updatedAt: now,
-    }
-    return storage.insert<Product>(KEY, demoProducts, product)
+  create(data: ProductInput): Promise<Product> {
+    return api<Product>('/products', { method: 'POST', body: toBody(data), auth: true })
   },
-  async update(id: string, patch: Partial<Product>): Promise<Product | undefined> {
-    return storage.update<Product>(KEY, demoProducts, id, { ...patch, updatedAt: new Date().toISOString() })
+  update(id: string, patch: Partial<Product>): Promise<Product | undefined> {
+    return api<Product>(`/products/${encodeURIComponent(id)}`, { method: 'PUT', body: toBody(patch), auth: true })
   },
-  async remove(id: string): Promise<void> {
-    return storage.remove<Product>(KEY, demoProducts, id)
+  remove(id: string): Promise<void> {
+    return api<void>(`/products/${encodeURIComponent(id)}`, { method: 'DELETE', auth: true })
   },
 }

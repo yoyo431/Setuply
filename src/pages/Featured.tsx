@@ -11,7 +11,7 @@ export function Featured() {
 
   useSEO({
     title: 'المنتجات المميزة',
-    description: 'أبرز المنتجات المختارة على GearFlux.',
+    description: 'أبرز المنتجات المختارة على Setuply.',
     path: '/featured',
   })
 

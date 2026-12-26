@@ -10,6 +10,7 @@ export function AdminLogin() {
   const location = useLocation()
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   const from = (location.state as { from?: string } | null)?.from || '/admin'
 
@@ -17,12 +18,16 @@ export function AdminLogin() {
     return <Navigate to={from} replace />
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (login(password)) {
-      navigate(from, { replace: true })
+    setError('')
+    setSubmitting(true)
+    const loginError = await login(password)
+    setSubmitting(false)
+    if (loginError) {
+      setError(loginError)
     } else {
-      setError('كلمة المرور غير صحيحة، حاول تاني.')
+      navigate(from, { replace: true })
     }
   }
 
@@ -38,7 +43,7 @@ export function AdminLogin() {
             <Cpu size={22} />
           </span>
           <h1 className="text-lg font-bold text-text-primary">دخول لوحة التحكم</h1>
-          <p className="mt-1 text-sm text-text-secondary">هذه المنطقة مخصصة لمدير المنصة فقط.</p>
+          <p className="mt-1 text-sm text-text-secondary">هذه المنطقة مخصصة لمدير المتجر فقط.</p>
         </div>
 
         {error && (
@@ -66,9 +71,10 @@ export function AdminLogin() {
           </div>
           <button
             type="submit"
-            className="w-full rounded-full bg-primary-600 py-2.5 text-sm font-medium text-white hover:bg-primary-500 transition-colors"
+            disabled={submitting}
+            className="w-full rounded-full bg-primary-600 py-2.5 text-sm font-medium text-white hover:bg-primary-500 transition-colors disabled:opacity-60"
           >
-            دخول
+            {submitting ? 'جاري الدخول...' : 'دخول'}
           </button>
         </form>
       </motion.div>

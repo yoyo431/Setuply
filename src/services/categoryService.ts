@@ -1,52 +1,32 @@
 import type { Category } from '@/types'
-import { demoCategories } from '@/data/categories'
-import { productService } from './productService'
-import { storage, STORAGE_KEYS } from './storage'
+import { api, apiOptional } from './api'
 
-const KEY = STORAGE_KEYS.categories
-
-function slugify(text: string): string {
-  return text
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, '-')
-    .replace(/[^a-z0-9-]/g, '')
-}
+type CategoryInput = Omit<Category, 'id' | 'createdAt' | 'updatedAt' | 'slug'> & { slug?: string }
 
 export const categoryService = {
   getAll(): Promise<Category[]> {
-    return storage.getAll<Category>(KEY, demoCategories)
+    return api<Category[]>('/categories')
   },
-  async getActive(): Promise<Category[]> {
-    const items = await this.getAll()
-    return items.filter((c) => c.active)
+  getActive(): Promise<Category[]> {
+    return api<Category[]>('/categories', { query: { active: true } })
   },
   getById(id: string): Promise<Category | undefined> {
-    return storage.getOne<Category>(KEY, demoCategories, id)
+    return apiOptional<Category>(`/categories/${encodeURIComponent(id)}`)
   },
-  async getBySlug(slug: string): Promise<Category | undefined> {
-    const items = await this.getAll()
-    return items.find((c) => c.slug === slug)
+  getBySlug(slug: string): Promise<Category | undefined> {
+    return apiOptional<Category>(`/categories/${encodeURIComponent(slug)}`)
   },
   async getProductCount(categoryId: string): Promise<number> {
-    const products = await productService.getByCategory(categoryId)
+    const products = await api<unknown[]>('/products', { query: { category: categoryId } })
     return products.length
   },
-  async create(data: Omit<Category, 'id' | 'createdAt' | 'updatedAt' | 'slug'> & { slug?: string }): Promise<Category> {
-    const now = new Date().toISOString()
-    const category: Category = {
-      ...data,
-      id: `cat-${Date.now()}`,
-      slug: data.slug || slugify(data.name),
-      createdAt: now,
-      updatedAt: now,
-    }
-    return storage.insert<Category>(KEY, demoCategories, category)
+  create(data: CategoryInput): Promise<Category> {
+    return api<Category>('/categories', { method: 'POST', body: data, auth: true })
   },
-  async update(id: string, patch: Partial<Category>): Promise<Category | undefined> {
-    return storage.update<Category>(KEY, demoCategories, id, { ...patch, updatedAt: new Date().toISOString() })
+  update(id: string, patch: Partial<Category>): Promise<Category | undefined> {
+    return api<Category>(`/categories/${encodeURIComponent(id)}`, { method: 'PUT', body: patch, auth: true })
   },
-  async remove(id: string): Promise<void> {
-    return storage.remove<Category>(KEY, demoCategories, id)
+  remove(id: string): Promise<void> {
+    return api<void>(`/categories/${encodeURIComponent(id)}`, { method: 'DELETE', auth: true })
   },
 }

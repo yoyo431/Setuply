@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { KeyRound, AlertCircle, CheckCircle2 } from 'lucide-react'
 import { useSettings } from '@/context/SettingsContext'
 import type { SiteSettings } from '@/types'
@@ -8,6 +8,12 @@ export function AdminSettings() {
   const { settings, update } = useSettings()
   const [form, setForm] = useState<SiteSettings>(settings)
   const [saved, setSaved] = useState(false)
+  const [saveError, setSaveError] = useState('')
+
+  // الإعدادات بتيجي من السيرفر بعد ما الصفحة تفتح، فنحدّث الفورم لما توصل
+  useEffect(() => {
+    setForm(settings)
+  }, [settings])
 
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
@@ -25,25 +31,31 @@ export function AdminSettings() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    await update(form)
+    setSaveError('')
+    try {
+      await update(form)
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'حصلت مشكلة، حاول تاني.')
+      return
+    }
     setSaved(true)
     setTimeout(() => setSaved(false), 2500)
   }
 
-  const handlePasswordSubmit = (e: React.FormEvent) => {
+  const handlePasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setPasswordError('')
-    if (newPassword.length < 6) {
-      setPasswordError('كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل.')
+    if (newPassword.length < 8) {
+      setPasswordError('كلمة المرور الجديدة يجب أن تكون 8 أحرف على الأقل.')
       return
     }
     if (newPassword !== confirmPassword) {
       setPasswordError('كلمة المرور الجديدة والتأكيد غير متطابقين.')
       return
     }
-    const success = authService.changePassword(currentPassword, newPassword)
-    if (!success) {
-      setPasswordError('كلمة المرور الحالية غير صحيحة.')
+    const changeError = await authService.changePassword(currentPassword, newPassword)
+    if (changeError) {
+      setPasswordError(changeError)
       return
     }
     setCurrentPassword('')
@@ -56,11 +68,17 @@ export function AdminSettings() {
   return (
     <div className="max-w-2xl">
       <h1 className="text-2xl font-bold text-text-primary mb-1">الإعدادات</h1>
-      <p className="text-text-secondary mb-8">إعدادات عامة للمنصة تُستخدم في كل الصفحات.</p>
+      <p className="text-text-secondary mb-8">إعدادات عامة للمتجر تُستخدم في كل الصفحات.</p>
 
       {saved && (
         <div className="mb-5 rounded-xl border border-electric/30 bg-electric/10 p-3 text-sm text-electric">
           تم حفظ الإعدادات بنجاح.
+        </div>
+      )}
+      {saveError && (
+        <div className="mb-5 flex items-center gap-2 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-400">
+          <AlertCircle size={16} />
+          {saveError}
         </div>
       )}
 
@@ -102,14 +120,48 @@ export function AdminSettings() {
             className="h-10 w-20 rounded-lg border border-border-subtle bg-bg-elevated"
           />
         </div>
-        <div>
-          <label htmlFor="amazonMarketplaceUrl" className="mb-1.5 block text-sm text-text-secondary">رابط سوق أمازون</label>
-          <input
-            id="amazonMarketplaceUrl"
-            value={form.amazonMarketplaceUrl}
-            onChange={(e) => updateField('amazonMarketplaceUrl', e.target.value)}
-            className="w-full rounded-lg border border-border-subtle bg-bg-elevated px-3 py-2 text-text-primary outline-none focus:border-primary-500"
-          />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="shippingFee" className="mb-1.5 block text-sm text-text-secondary">سعر الشحن (جنيه)</label>
+            <input
+              id="shippingFee"
+              type="number"
+              min={0}
+              value={form.shippingFee}
+              onChange={(e) => updateField('shippingFee', Number(e.target.value))}
+              className="w-full rounded-lg border border-border-subtle bg-bg-elevated px-3 py-2 text-text-primary outline-none focus:border-primary-500"
+            />
+          </div>
+          <div>
+            <label htmlFor="freeShippingThreshold" className="mb-1.5 block text-sm text-text-secondary">شحن مجاني للطلبات من (0 = مفيش)</label>
+            <input
+              id="freeShippingThreshold"
+              type="number"
+              min={0}
+              value={form.freeShippingThreshold}
+              onChange={(e) => updateField('freeShippingThreshold', Number(e.target.value))}
+              className="w-full rounded-lg border border-border-subtle bg-bg-elevated px-3 py-2 text-text-primary outline-none focus:border-primary-500"
+            />
+          </div>
+          <div>
+            <label htmlFor="deliveryTime" className="mb-1.5 block text-sm text-text-secondary">مدة التوصيل</label>
+            <input
+              id="deliveryTime"
+              value={form.deliveryTime}
+              onChange={(e) => updateField('deliveryTime', e.target.value)}
+              className="w-full rounded-lg border border-border-subtle bg-bg-elevated px-3 py-2 text-text-primary outline-none focus:border-primary-500"
+            />
+          </div>
+          <div>
+            <label htmlFor="contactPhone" className="mb-1.5 block text-sm text-text-secondary">رقم الموبايل للتواصل</label>
+            <input
+              id="contactPhone"
+              type="tel"
+              value={form.contactPhone}
+              onChange={(e) => updateField('contactPhone', e.target.value)}
+              className="w-full rounded-lg border border-border-subtle bg-bg-elevated px-3 py-2 text-text-primary outline-none focus:border-primary-500"
+            />
+          </div>
         </div>
         <div>
           <label htmlFor="contactEmail" className="mb-1.5 block text-sm text-text-secondary">البريد الإلكتروني للتواصل</label>
@@ -122,12 +174,12 @@ export function AdminSettings() {
           />
         </div>
         <div>
-          <label htmlFor="affiliateDisclosure" className="mb-1.5 block text-sm text-text-secondary">نص إفشاء الأفيليت</label>
+          <label htmlFor="returnPolicy" className="mb-1.5 block text-sm text-text-secondary">سياسة الاسترجاع والاستبدال</label>
           <textarea
-            id="affiliateDisclosure"
+            id="returnPolicy"
             rows={3}
-            value={form.affiliateDisclosure}
-            onChange={(e) => updateField('affiliateDisclosure', e.target.value)}
+            value={form.returnPolicy}
+            onChange={(e) => updateField('returnPolicy', e.target.value)}
             className="w-full rounded-lg border border-border-subtle bg-bg-elevated px-3 py-2 text-text-primary outline-none focus:border-primary-500"
           />
         </div>
@@ -182,9 +234,7 @@ export function AdminSettings() {
           كلمة مرور لوحة التحكم
         </h2>
         <p className="text-sm text-text-secondary mb-5">
-          {authService.hasCustomPassword()
-            ? 'غيّر كلمة المرور الخاصة بالدخول على لوحة التحكم.'
-            : 'حاليًا تستخدم كلمة المرور الافتراضية. ننصح بشدة بتغييرها لأمان أعلى.'}
+          غيّر كلمة المرور الخاصة بالدخول على لوحة التحكم. كل الأجهزة التانية المسجلة هتخرج تلقائيًا.
         </p>
 
         {passwordSaved && (

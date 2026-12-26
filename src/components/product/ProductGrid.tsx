@@ -22,7 +22,7 @@ export function ProductGrid({ products, categories, emptyTitle, emptyDescription
   const categoryName = (categoryId: string) => categories?.find((c) => c.id === categoryId)?.name
 
   return (
-    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-4">
       {products.map((product) => (
         <ProductCard key={product.id} product={product} categoryName={categoryName(product.categoryId)} />
       ))}

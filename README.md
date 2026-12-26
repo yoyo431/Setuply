@@ -1,32 +1,24 @@
-# React + TypeScript + Vite
+# Setuply
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+متجر إلكتروني لإكسسوارات الكمبيوتر واللاب توب والجيمنج، بالدفع عند الاستلام.
 
-Currently, two official plugins are available:
+- الواجهة ولوحة التحكم: React + TypeScript + Vite + Tailwind (الفولدر ده)
+- السيرفر: Express + MongoDB (فولدر `server`، والشرح في `server/README.md`)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## التشغيل
 
-## React Compiler
+شغّل السيرفر الأول زي ما هو مكتوب في `server/README.md`، وبعدين من الفولدر الرئيسي:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+المتجر على http://localhost:5173 ولوحة التحكم على http://localhost:5173/admin
+
+## مسار الطلب
+
+1. السلة محفوظة في متصفح العميل (رقم المنتج والكمية بس).
+2. السيرفر بيحسب السعر والشحن من قاعدة البيانات، ويخصم الكمية من المخزون، ويسجل الطلب.
+3. الطلب بيظهر في لوحة التحكم، والعميل يتابعه من صفحة "تتبع طلبك" برقم الطلب ورقم الموبايل.
+4. إلغاء الطلب بيرجّع الكميات للمخزون.

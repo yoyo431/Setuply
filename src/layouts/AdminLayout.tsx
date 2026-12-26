@@ -1,9 +1,10 @@
 import { NavLink, Outlet, Link, useNavigate } from 'react-router-dom'
-import { LayoutDashboard, Package, FolderTree, Settings, Cpu, ArrowRight, LogOut } from 'lucide-react'
+import { LayoutDashboard, Package, FolderTree, Settings, Cpu, ArrowRight, LogOut, ShoppingBag } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 
 const ADMIN_LINKS = [
   { to: '/admin', label: 'نظرة عامة', icon: LayoutDashboard },
+  { to: '/admin/orders', label: 'الطلبات', icon: ShoppingBag },
   { to: '/admin/products', label: 'المنتجات', icon: Package },
   { to: '/admin/categories', label: 'التصنيفات', icon: FolderTree },
   { to: '/admin/settings', label: 'الإعدادات', icon: Settings },

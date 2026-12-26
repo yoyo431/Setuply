@@ -1,4 +1,4 @@
-// أنواع البيانات الأساسية للمنصة — GearFlux
+// أنواع البيانات الأساسية للمنصة — Setuply
 
 export interface ProductSpecification {
   label: string
@@ -21,6 +21,8 @@ export type RecommendedFor =
   | 'wireless'
   | 'premium'
 
+export type ProductStatus = 'published' | 'draft'
+
 export interface Product {
   id: string
   name: string
@@ -33,6 +35,8 @@ export interface Product {
   price: number
   oldPrice?: number
   currency: 'EGP'
+  // null أو مش موجود = المخزون مش محسوب، 0 = خلص
+  stock?: number | null
   specifications: ProductSpecification[]
   pros: string[]
   cons: string[]
@@ -40,10 +44,47 @@ export interface Product {
   featured: boolean
   recommendedFor: RecommendedFor[]
   tags: string[]
-  amazonUrl: string
-  affiliateUrl: string
+  status?: ProductStatus
   createdAt: string
   updatedAt: string
+}
+
+export type OrderStatus = 'new' | 'confirmed' | 'shipped' | 'delivered' | 'cancelled'
+
+export interface OrderItem {
+  productId: string
+  name: string
+  image: string
+  price: number
+  quantity: number
+}
+
+// الطلب زي ما العميل بيشوفه
+export interface Order {
+  orderNumber: string
+  status: OrderStatus
+  items: OrderItem[]
+  subtotal: number
+  shippingFee: number
+  total: number
+  currency: 'EGP'
+  paymentMethod: 'cod'
+  createdAt: string
+}
+
+// الطلب في لوحة التحكم، ومعاه بيانات العميل
+export interface AdminOrder extends Order {
+  id: string
+  customer: { name: string; phone: string; email: string }
+  shippingAddress: { governorate: string; city: string; address: string }
+  notes: string
+  updatedAt: string
+}
+
+export interface OrderStats {
+  totalOrders: number
+  newOrders: number
+  deliveredRevenue: number
 }
 
 export interface Category {
@@ -63,8 +104,11 @@ export interface SiteSettings {
   logoText: string
   primaryColor: string
   currency: 'EGP'
-  affiliateDisclosure: string
-  amazonMarketplaceUrl: string
+  shippingFee: number
+  // 0 = مفيش شحن مجاني
+  freeShippingThreshold: number
+  deliveryTime: string
+  returnPolicy: string
   socialLinks: {
     facebook?: string
     instagram?: string
@@ -72,6 +116,7 @@ export interface SiteSettings {
     youtube?: string
   }
   contactEmail: string
+  contactPhone: string
 }
 
 export interface RecommendationCollection {

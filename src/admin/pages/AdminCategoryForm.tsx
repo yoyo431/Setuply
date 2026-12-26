@@ -22,6 +22,8 @@ export function AdminCategoryForm() {
   const isEdit = Boolean(id)
   const navigate = useNavigate()
   const [form, setForm] = useState<FormData>(emptyForm)
+  const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
     if (id) {
@@ -37,12 +39,19 @@ export function AdminCategoryForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (isEdit && id) {
-      await categoryService.update(id, form)
-    } else {
-      await categoryService.create(form)
+    setError('')
+    setSubmitting(true)
+    try {
+      if (isEdit && id) {
+        await categoryService.update(id, form)
+      } else {
+        await categoryService.create(form)
+      }
+      navigate('/admin/categories')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'حصلت مشكلة، حاول تاني.')
+      setSubmitting(false)
     }
-    navigate('/admin/categories')
   }
 
   return (
@@ -52,6 +61,10 @@ export function AdminCategoryForm() {
         رجوع للتصنيفات
       </Link>
       <h1 className="text-2xl font-bold text-text-primary mb-8">{isEdit ? 'تعديل التصنيف' : 'إضافة تصنيف جديد'}</h1>
+
+      {error && (
+        <div className="mb-5 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-400">{error}</div>
+      )}
 
       <form onSubmit={handleSubmit} className="space-y-5 rounded-2xl border border-border-subtle bg-bg-panel p-5">
         <div>
@@ -109,7 +122,7 @@ export function AdminCategoryForm() {
         </div>
 
         <div className="flex gap-3 pt-2">
-          <button type="submit" className="rounded-full bg-primary-600 px-7 py-3 text-sm font-medium text-white hover:bg-primary-500 transition-colors">
+          <button type="submit" disabled={submitting} className="rounded-full bg-primary-600 px-7 py-3 text-sm font-medium text-white hover:bg-primary-500 transition-colors disabled:opacity-60">
             {isEdit ? 'حفظ التعديلات' : 'إضافة التصنيف'}
           </button>
           <Link to="/admin/categories" className="rounded-full border border-border-subtle px-7 py-3 text-sm font-medium text-text-secondary hover:border-primary-500">

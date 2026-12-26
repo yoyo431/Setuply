@@ -1,4 +1,5 @@
-import { SlidersHorizontal } from 'lucide-react'
+import { useState } from 'react'
+import { ChevronDown, SlidersHorizontal } from 'lucide-react'
 import type { ProductFilters } from '@/hooks/useProductFilters'
 import { RECOMMENDATION_LABELS } from '@/utils/labels'
 
@@ -18,18 +19,29 @@ const PRICE_OPTIONS = [
 ]
 
 export function FilterPanel({ filters, setFilters, allTags, onReset }: FilterPanelProps) {
+  // في الموبايل الفلاتر بتبدأ مقفولة عشان المنتجات تظهر على طول
+  const [open, setOpen] = useState(false)
+
   return (
-    <div className="rounded-2xl border border-border-subtle bg-bg-panel p-5">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="flex items-center gap-2 font-semibold text-text-primary">
-          <SlidersHorizontal size={16} />
-          الفلاتر
+    <div className="rounded-2xl surface p-5">
+      <div className="flex items-center justify-between lg:mb-4">
+        <h3 className="font-semibold text-text-primary">
+          <span className="hidden items-center gap-2 lg:flex">
+            <SlidersHorizontal size={16} />
+            الفلاتر
+          </span>
+          <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex items-center gap-2 lg:hidden">
+            <SlidersHorizontal size={16} />
+            الفلاتر
+            <ChevronDown size={16} className={`text-text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
+          </button>
         </h3>
         <button type="button" onClick={onReset} className="text-xs text-primary-400 hover:text-primary-300">
           إعادة ضبط
         </button>
       </div>
 
+      <div className={`${open ? 'mt-4' : 'hidden'} lg:mt-0 lg:block`}>
       <div className="mb-5">
         <label htmlFor="price-filter" className="mb-2 block text-sm text-text-secondary">
           السعر
@@ -38,7 +50,7 @@ export function FilterPanel({ filters, setFilters, allTags, onReset }: FilterPan
           id="price-filter"
           value={filters.priceMax ?? ''}
           onChange={(e) => setFilters({ ...filters, priceMax: e.target.value ? Number(e.target.value) : null })}
-          className="w-full rounded-lg border border-border-subtle bg-bg-elevated px-3 py-2 text-sm text-text-primary outline-none focus:border-primary-500"
+          className="select-control w-full rounded-lg border border-border-subtle bg-bg-elevated px-3 py-2 text-sm text-text-primary outline-none focus:border-primary-500"
         >
           {PRICE_OPTIONS.map((opt) => (
             <option key={opt.label} value={opt.value ?? ''}>
@@ -56,7 +68,7 @@ export function FilterPanel({ filters, setFilters, allTags, onReset }: FilterPan
           id="recommended-filter"
           value={filters.recommendedFor ?? ''}
           onChange={(e) => setFilters({ ...filters, recommendedFor: e.target.value || null })}
-          className="w-full rounded-lg border border-border-subtle bg-bg-elevated px-3 py-2 text-sm text-text-primary outline-none focus:border-primary-500"
+          className="select-control w-full rounded-lg border border-border-subtle bg-bg-elevated px-3 py-2 text-sm text-text-primary outline-none focus:border-primary-500"
         >
           <option value="">الكل</option>
           {Object.entries(RECOMMENDATION_LABELS).map(([key, label]) => (
@@ -69,7 +81,7 @@ export function FilterPanel({ filters, setFilters, allTags, onReset }: FilterPan
 
       {allTags.length > 0 && (
         <div>
-          <p className="mb-2 text-sm text-text-secondary">Tags</p>
+          <p className="mb-2 text-sm text-text-secondary">خصائص وماركات</p>
           <div className="flex flex-wrap gap-2">
             {allTags.map((tag) => {
               const active = filters.tags.includes(tag)
@@ -94,6 +106,7 @@ export function FilterPanel({ filters, setFilters, allTags, onReset }: FilterPan
           </div>
         </div>
       )}
+      </div>
     </div>
   )
 }

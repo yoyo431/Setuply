@@ -5,9 +5,10 @@ import { useProducts } from '@/hooks/useProducts'
 import { useCategories } from '@/hooks/useCategories'
 import { productService } from '@/services/productService'
 import { formatPrice } from '@/utils/format'
+import { ProductImage } from '@/components/common/ProductImage'
 
 export function AdminProducts() {
-  const { products, refresh } = useProducts()
+  const { products, refresh } = useProducts({ admin: true })
   const { categories } = useCategories()
   const [query, setQuery] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('')
@@ -22,7 +23,11 @@ export function AdminProducts() {
 
   const handleDelete = async (id: string, name: string) => {
     if (window.confirm(`متأكد إنك عايز تحذف "${name}"؟`)) {
-      await productService.remove(id)
+      try {
+        await productService.remove(id)
+      } catch (err) {
+        window.alert(err instanceof Error ? err.message : 'مقدرناش نحذف المنتج.')
+      }
       refresh()
     }
   }
@@ -74,6 +79,7 @@ export function AdminProducts() {
               <th className="p-3 text-right">المنتج</th>
               <th className="p-3 text-right">التصنيف</th>
               <th className="p-3 text-right">السعر</th>
+              <th className="p-3 text-right">المخزون</th>
               <th className="p-3 text-right">مميز</th>
               <th className="p-3 text-right">إجراءات</th>
             </tr>
@@ -83,12 +89,23 @@ export function AdminProducts() {
               <tr key={p.id} className="border-b border-border-subtle last:border-0 hover:bg-white/5">
                 <td className="p-3">
                   <div className="flex items-center gap-3">
-                    <img src={p.image} alt={p.name} className="h-10 w-10 rounded-lg object-cover" />
+                    <ProductImage
+                      src={p.image}
+                      alt={p.name}
+                      className="h-10 w-10 rounded-lg object-cover shrink-0"
+                      placeholderLabel="—"
+                    />
                     <span className="text-text-primary">{p.name}</span>
+                    {p.status === 'draft' && (
+                      <span className="shrink-0 rounded-full bg-white/5 px-2 py-0.5 text-xs text-text-muted">مسودة</span>
+                    )}
                   </div>
                 </td>
                 <td className="p-3 text-text-secondary">{categoryName(p.categoryId)}</td>
                 <td className="p-3 text-text-secondary">{formatPrice(p.price, p.currency)}</td>
+                <td className={`p-3 ${p.stock === 0 ? 'text-red-400' : 'text-text-secondary'}`}>
+                  {p.stock == null ? 'غير محدد' : p.stock === 0 ? 'خلص' : p.stock}
+                </td>
                 <td className="p-3 text-text-secondary">{p.featured ? 'نعم' : 'لا'}</td>
                 <td className="p-3">
                   <div className="flex items-center gap-2">

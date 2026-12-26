@@ -18,7 +18,7 @@ export function SortDropdown({ value, onChange }: SortDropdownProps) {
       value={value}
       onChange={(e) => onChange(e.target.value as SortOption)}
       aria-label="ترتيب النتائج"
-      className="rounded-lg border border-border-subtle bg-bg-panel px-3 py-2 text-sm text-text-primary outline-none focus:border-primary-500"
+      className="select-control rounded-lg border border-border-subtle bg-bg-panel px-3 py-2 text-sm text-text-primary outline-none focus:border-primary-500"
     >
       {SORT_OPTIONS.map((opt) => (
         <option key={opt.value} value={opt.value}>

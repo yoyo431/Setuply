@@ -5,6 +5,7 @@ import { productService } from '@/services/productService'
 import { ProductGrid } from '@/components/product/ProductGrid'
 import { Breadcrumb } from '@/components/ui/Breadcrumb'
 import { useCategories } from '@/hooks/useCategories'
+import { resultsLabel } from '@/utils/plural'
 import { useSEO } from '@/utils/seo'
 
 export function Search() {
@@ -19,7 +20,7 @@ export function Search() {
 
   useSEO({
     title: `نتائج البحث عن ${query}`,
-    description: `نتائج البحث عن "${query}" على GearFlux.`,
+    description: `نتائج البحث عن "${query}" على Setuply.`,
     path: '/search',
   })
 
@@ -27,7 +28,7 @@ export function Search() {
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
       <Breadcrumb items={[{ label: 'نتائج البحث' }]} />
       <h1 className="text-2xl sm:text-3xl font-bold text-text-primary mt-4 mb-2">نتائج البحث عن: {query}</h1>
-      <p className="text-text-secondary mb-8">{results.length} نتيجة</p>
+      <p className="text-text-secondary mb-8">{resultsLabel(results.length)}</p>
 
       <ProductGrid
         products={results}
